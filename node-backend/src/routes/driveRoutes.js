@@ -1,0 +1,7 @@
+const router=require('express').Router();const Drive=require('../models/Drive');const {protect,adminOnly}=require('../middleware/auth');
+router.get('/',async(req,res)=>{try{const {search,department}=req.query;const q={};if(search)q.$text={$search:search};if(department)q.departments=department;const drives=await Drive.find(q).sort({lastDate:1}).limit(100);res.json(drives);}catch(e){res.status(400).json({message:e.message});}});
+router.get('/:id',async(req,res)=>{try{const d=await Drive.findById(req.params.id);if(!d)return res.status(404).json({message:'Drive not found'});res.json(d);}catch(e){res.status(400).json({message:'Invalid drive id'});}});
+router.post('/',protect,adminOnly,async(req,res)=>{try{const d=await Drive.create(req.body);res.status(201).json(d);}catch(e){res.status(400).json({message:e.message});}});
+router.put('/:id',protect,adminOnly,async(req,res)=>{try{const d=await Drive.findByIdAndUpdate(req.params.id,req.body,{new:true,runValidators:true});if(!d)return res.status(404).json({message:'Drive not found'});res.json(d);}catch(e){res.status(400).json({message:e.message});}});
+router.delete('/:id',protect,adminOnly,async(req,res)=>{try{const d=await Drive.findByIdAndDelete(req.params.id);if(!d)return res.status(404).json({message:'Drive not found'});res.json({message:'Drive deleted'});}catch(e){res.status(400).json({message:e.message});}});
+module.exports=router;

@@ -1,0 +1,4 @@
+import React,{useEffect,useState} from 'react';import {api} from '../api';
+export default function MyApplications(){const [items,setItems]=useState([]);const [error,setError]=useState('');useEffect(()=>{api('/applications/mine').then(setItems).catch(e=>setError(e.message));},[]);
+ return <><h2>My Applications</h2>{error&&<div className="alert alert-danger">{error}</div>}<div className="card p-3"><div className="table-responsive"><table className="table"><thead><tr><th>Company</th><th>Role</th><th>Applied On</th><th>Status</th></tr></thead><tbody>{items.map(a=><tr key={a._id}><td>{a.drive?.company}</td><td>{a.drive?.role}</td><td>{new Date(a.createdAt).toLocaleDateString()}</td><td><span className="badge text-bg-secondary">{a.status}</span></td></tr>)}</tbody></table></div>{!items.length&&<p className="mb-0">No applications yet.</p>}</div></>;
+}
